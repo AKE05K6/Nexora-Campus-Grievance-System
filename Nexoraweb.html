@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>NEXORA — CVR Grievance Portal</title>
+<link rel="icon" type="image/png" href="img/cvr_logo.png"/>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#FFF8F5;--bg2:#FFEEEA;--bg3:#FFE5DD;--bg4:#FFD9CF;
+  --card:#FFFFFF;--card2:#FFF5F0;--card3:#FFEBE5;
+  --red:#DC3545;--red2:#E74C3C;--red3:#EE5A52;--red-deep:#A0212E;
+  --pink:#FF6B8A;--pink2:#FF8AA0;--pink3:#FFB8CC;--pink-deep:#B83E5E;
+  --orange:#FF8C42;--orange2:#FF9E5A;--orange3:#FFC39E;--orange-deep:#A04E10;
+  --purple:#9B6FA0;--purple2:#B59BB5;--purple3:#D0AACC;--purple-deep:#5E3A63;
+  --green-deep:#2E7D32;--amber-deep:#8C6900;
+  --text:#2C1810;--text2:#654321;--text3:rgba(44,24,16,.65);--text4:rgba(44,24,16,.4);
+  --border:rgba(220,53,69,.08);--border2:rgba(220,53,69,.12);--border3:rgba(220,53,69,.2);
+  --r6:6px;--r10:10px;--r14:14px;--r18:18px;--r24:24px;--r999:999px;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,.brand,.nav-label-txt{font-family:'Syne',sans-serif}
+button{cursor:pointer;border:none;font-family:'Inter',sans-serif}
+input,textarea,select{font-family:'Inter',sans-serif}
+img{max-width:100%;display:block}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(220,53,69,.2);border-radius:99px}
+.hidden{display:none!important}
+.app-shell{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{
+  width:230px;min-width:230px;
+  background:var(--card);
+  display:flex;flex-direction:column;overflow:hidden;
+  border-right:1px solid var(--border);position:relative;
+  box-shadow:2px 0 8px rgba(220,53,69,.06);
+}
+.sidebar::before{content:'';position:absolute;top:-60px;left:-60px;width:200px;height:200px;border-radius:50%;background:rgba(220,53,69,.03);pointer-events:none}
+.sidebar-logo{padding:18px 16px 14px;border-bottom:1px solid var(--border);position:relative}
+.brand-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(220,53,69,.08);border:1px solid rgba(220,53,69,.15);padding:2px 8px;border-radius:var(--r999);font-size:9px;font-weight:700;color:var(--red-deep);letter-spacing:1px;text-transform:uppercase;margin-bottom:9px}
+.brand-pill-dot{width:5px;height:5px;border-radius:50%;background:var(--red)}
+.brand-name{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--red);letter-spacing:-1px;line-height:1}
+.brand-sub{font-size:10px;color:var(--text3);margin-top:2px;letter-spacing:.3px}
+
+.sidebar-nav{flex:1;overflow-y:auto;padding:8px}
+.nav-section-label{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;padding:10px 8px 4px}
+.nav-item{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 11px;margin:1px 0;
+  border-radius:var(--r10);color:var(--text2);
+  font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;position:relative;
+}
+.nav-item:hover{background:rgba(220,53,69,.06);color:var(--text)}
+.nav-item.active{background:rgba(220,53,69,.12);color:var(--red-deep);border:1px solid rgba(220,53,69,.2);font-weight:700}
+.nav-item.active .nav-icon{background:var(--red);color:#fff}
+.nav-icon{width:28px;height:28px;border-radius:var(--r6);display:flex;align-items:center;justify-content:center;background:rgba(220,53,69,.08);font-size:13px;flex-shrink:0;transition:all .15s;color:var(--text2)}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;padding:2px 7px;border-radius:var(--r999);font-weight:700}
+.sidebar-footer{padding:10px 8px;border-top:1px solid var(--border)}
+.user-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r14);padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .15s}
+.user-card:hover{border-color:rgba(220,53,69,.25);background:rgba(220,53,69,.04)}
+.user-name-s{font-size:13px;font-weight:700;color:var(--text)}
+.user-role-s{font-size:10px;color:var(--red-deep);margin-top:1px;font-weight:600}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* TOPBAR */
+.topbar{
+  background:rgba(255,248,245,.95);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);padding:0 22px;height:58px;
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:8px;
+  box-shadow:0 2px 8px rgba(220,53,69,.05);
+}
+.topbar-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--text);letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-right{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.icon-btn{width:36px;height:36px;border-radius:var(--r10);background:var(--card2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;transition:all .15s;position:relative}
+.icon-btn:hover{border-color:rgba(220,53,69,.3);background:rgba(220,53,69,.08)}
+.icon-btn.has-notif::after{content:'';position:absolute;top:5px;right:5px;width:7px;height:7px;background:var(--red);border-radius:50%;border:2px solid var(--bg)}
+.content{flex:1;overflow-y:auto;padding:22px;background:var(--bg)}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r18);padding:20px;box-shadow:0 2px 8px rgba(220,53,69,.04)}
+.card-xl{padding:24px}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:18px}
+.stat-card{border-radius:var(--r14);padding:16px 18px;position:relative;overflow:hidden;border:1px solid var(--border)}
+.stat-card.lime{background:linear-gradient(135deg,rgba(220,53,69,.08),rgba(220,53,69,.03));border-color:rgba(220,53,69,.18)}
+.stat-card.pink{background:linear-gradient(135deg,rgba(255,107,138,.08),rgba(255,107,138,.03));border-color:rgba(255,107,138,.2)}
+.stat-card.cyan{background:linear-gradient(135deg,rgba(255,140,66,.08),rgba(255,140,66,.03));border-color:rgba(255,140,66,.2)}
+.stat-card.orange{background:linear-gradient(135deg,rgba(230,120,80,.08),rgba(230,120,80,.03));border-color:rgba(230,120,80,.2)}
+.stat-card.purple{background:linear-gradient(135deg,rgba(155,111,160,.08),rgba(155,111,160,.03));border-color:rgba(155,111,160,.2)}
+.stat-card.gray{background:var(--card2);border-color:var(--border2)}
+.stat-num{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;line-height:1;margin-bottom:4px;word-break:break-word}
+.stat-card.lime .stat-num{color:var(--red-deep)}
+.stat-card.pink .stat-num{color:var(--pink-deep)}
+.stat-card.cyan .stat-num{color:var(--orange-deep)}
+.stat-card.orange .stat-num{color:#A04020}
+.stat-card.purple .stat-num{color:var(--purple-deep)}
+.stat-card.gray .stat-num{color:var(--text)}
+.stat-label{font-size:11px;color:var(--text2);font-weight:700;letter-spacing:.3px;text-transform:uppercase}
+.stat-icon-big{font-size:17px;margin-bottom:7px;display:block}
+
+/* BADGES — darker text for better readability */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:var(--r999);font-size:10.5px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.badge-infra{background:rgba(255,140,66,.18);color:var(--orange-deep);border:1px solid rgba(255,140,66,.35)}
+.badge-it{background:rgba(155,111,160,.18);color:var(--purple-deep);border:1px solid rgba(155,111,160,.35)}
+.badge-academic{background:rgba(220,53,69,.15);color:var(--red-deep);border:1px solid rgba(220,53,69,.3)}
+.badge-facilities{background:rgba(230,120,80,.18);color:#8C3E18;border:1px solid rgba(230,120,80,.35)}
+.badge-other{background:rgba(220,53,69,.12);color:var(--red-deep);border:1px solid rgba(220,53,69,.25)}
+.badge-low{background:rgba(46,125,50,.15);color:var(--green-deep);border:1px solid rgba(46,125,50,.3)}
+.badge-medium{background:rgba(140,105,0,.15);color:var(--amber-deep);border:1px solid rgba(140,105,0,.3)}
+.badge-high{background:rgba(230,120,80,.18);color:#8C3E18;border:1px solid rgba(230,120,80,.35)}
+.badge-urgent{background:rgba(220,53,69,.18);color:var(--red-deep);border:1px solid rgba(220,53,69,.4)}
+.badge-public{background:rgba(220,53,69,.12);color:var(--red-deep);border:1px solid rgba(220,53,69,.25)}
+.badge-private{background:rgba(155,111,160,.18);color:var(--purple-deep);border:1px solid rgba(155,111,160,.35)}
+
+/* STATUS PILL */
+.status-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:var(--r999);font-size:10.5px;font-weight:700;white-space:nowrap}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r10);font-size:13px;font-weight:700;transition:all .15s;border:none;cursor:pointer}
+.btn-primary{background:var(--red);color:#fff}
+.btn-primary:hover{background:var(--red2);transform:translateY(-1px);box-shadow:0 4px 12px rgba(220,53,69,.3)}
+.btn-outline{background:transparent;border:1px solid var(--border3);color:var(--text2)}
+.btn-outline:hover{border-color:var(--red);color:var(--red-deep);background:rgba(220,53,69,.06)}
+.btn-ghost{background:transparent;color:var(--text2);padding:7px 12px}
+.btn-ghost:hover{background:rgba(220,53,69,.05);color:var(--text)}
+.btn-danger{background:rgba(220,53,69,.15);color:var(--red-deep);border:1px solid rgba(220,53,69,.3)}
+.btn-danger:hover{background:var(--red);color:#fff}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:var(--r6)}
+.btn-lg{padding:12px 22px;font-size:14px;border-radius:var(--r14)}
+
+/* FORM */
+.form-group{margin-bottom:15px}
+.form-label{display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px;letter-spacing:.8px;text-transform:uppercase}
+.form-input{width:100%;padding:10px 13px;border:1px solid var(--border2);border-radius:var(--r10);font-size:14px;color:var(--text);background:var(--card2);transition:border .15s,box-shadow .15s;outline:none}
+.form-input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(220,53,69,.08)}
+.form-input::placeholder{color:var(--text4)}
+textarea.form-input{resize:vertical;min-height:88px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.radio-group{display:flex;gap:9px}
+.radio-opt{flex:1;border:1px solid var(--border2);border-radius:var(--r10);padding:10px 13px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text2)}
+.radio-opt:hover{border-color:rgba(220,53,69,.3);background:rgba(220,53,69,.04)}
+.radio-opt.selected{border-color:var(--red);background:rgba(220,53,69,.08);color:var(--red-deep)}
+.radio-opt.selected .radio-dot{background:var(--red)}
+.radio-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;transition:background .15s}
+.upload-zone{border:1.5px dashed rgba(220,53,69,.25);border-radius:var(--r14);padding:22px;text-align:center;cursor:pointer;transition:all .15s;background:var(--card2)}
+.upload-zone:hover{border-color:rgba(220,53,69,.45);background:rgba(220,53,69,.04)}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+.tbl th{text-align:left;padding:10px 14px;font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid var(--border);background:var(--bg2)}
+.tbl td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr:hover td{background:rgba(220,53,69,.03)}
+.tbl tr:last-child td{border-bottom:none}
+
+/* FILTER BAR */
+.filter-bar{display:flex;align-items:center;gap:7px;margin-bottom:14px;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:180px}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px;pointer-events:none}
+.search-input{width:100%;padding:9px 12px 9px 33px;border:1px solid var(--border2);border-radius:var(--r10);font-size:13px;background:var(--card);color:var(--text);outline:none;transition:border .15s}
+.search-input:focus{border-color:var(--red)}
+select.filter-sel{padding:9px 12px;border:1px solid var(--border2);border-radius:var(--r10);font-size:12px;font-weight:600;background:var(--card);color:var(--text2);outline:none;cursor:pointer}
+select.filter-sel:focus{border-color:var(--red)}
+
+/* GRIEVANCE CARD */
+.g-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r18);padding:16px 18px;transition:all .15s;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 2px 6px rgba(220,53,69,.04)}
+.g-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red)}
+.g-card.urgent-card::before{background:#DC3545}
+.g-card.high-card::before{background:#FF8C42}
+.g-card.low-card::before{background:#FF8C42}
+.g-card:hover{border-color:rgba(220,53,69,.25);transform:translateY(-2px);box-shadow:0 8px 24px rgba(220,53,69,.1)}
+.gc-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text);line-height:1.3}
+.gc-desc{font-size:13px;color:var(--text2);line-height:1.6;margin:7px 0 11px}
+.gc-footer{display:flex;align-items:center;justify-content:space-between;padding-top:9px;border-top:1px solid var(--border);gap:8px;flex-wrap:wrap}
+.support-btn{display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:var(--r999);border:1px solid var(--border3);background:transparent;font-size:12px;font-weight:700;color:var(--text2);cursor:pointer;transition:all .15s}
+.support-btn:hover,.support-btn.supported{border-color:var(--red);color:var(--red-deep);background:rgba(220,53,69,.06)}
+
+/* TIMELINE */
+.timeline{padding:0;list-style:none}
+.tl-item{display:flex;gap:12px;padding-bottom:18px;position:relative}
+.tl-item::before{content:'';position:absolute;left:13px;top:28px;bottom:0;width:1px;background:linear-gradient(180deg,var(--border2),transparent)}
+.tl-item:last-child::before{display:none}
+.tl-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;z-index:1;background:var(--card2);border:1px solid var(--border2)}
+.tl-body{flex:1;padding-top:3px;min-width:0}
+.tl-head{font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:2px}
+.tl-time{font-size:10.5px;color:var(--text3)}
+.tl-remark{font-size:13px;color:var(--text);margin-top:7px;background:var(--bg3);border-radius:var(--r10);padding:9px 12px;border-left:2px solid rgba(220,53,69,.4);line-height:1.55}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(44,24,16,.6);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px;backdrop-filter:blur(12px);animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--card);border-radius:var(--r24);padding:24px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(44,24,16,.2);animation:slideUp .25s ease;border:1px solid var(--border2)}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;gap:12px}
+.modal-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--text);letter-spacing:-.3px}
+.modal-close{width:32px;height:32px;border-radius:50%;background:var(--card2);border:none;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);flex-shrink:0;transition:all .15s}
+.modal-close:hover{background:rgba(220,53,69,.15);color:var(--red-deep)}
+
+/* STARS */
+.stars{display:flex;gap:5px}
+.star{font-size:24px;cursor:pointer;color:rgba(220,53,69,.15);transition:all .15s}
+.star.active{color:var(--red)}
+.star:hover{transform:scale(1.15)}
+
+/* NOTIFS */
+.notif-item{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.notif-item:last-child{border:none}
+.notif-indicator{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.notif-msg{font-size:13.5px;color:var(--text);line-height:1.5}
+.notif-time{font-size:10.5px;color:var(--text3);margin-top:2px}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:50px 20px}
+.empty-icon{font-size:44px;margin-bottom:12px;opacity:.35}
+.empty-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--text2);margin-bottom:5px}
+.empty-sub{font-size:13px;color:var(--text3)}
+.chart-wrap{position:relative;height:200px}
+
+/* LOGO IMAGE */
+.cvr-logo-img{border-radius:50%;object-fit:cover;background:#fff;border:1px solid rgba(220,53,69,.15);box-shadow:0 1px 3px rgba(220,53,69,.1)}
+
+/* LANDING */
+.landing{background:var(--bg);min-height:100vh;overflow-y:auto}
+.land-topbar{background:var(--card);padding:8px 36px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--border);box-shadow:0 2px 6px rgba(220,53,69,.04)}
+.land-nav{background:rgba(255,248,245,.98);backdrop-filter:blur(20px);padding:0 36px;height:62px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(220,53,69,.05);gap:8px}
+
+/* HERO */
+.hero{padding:80px 36px 60px;text-align:center;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;pointer-events:none}
+.hero-blob1{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(220,53,69,.08),transparent 70%);top:-200px;left:-100px}
+.hero-blob2{position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(255,140,66,.06),transparent 70%);top:-100px;right:-100px}
+.hero-blob3{position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(155,111,160,.05),transparent 70%);bottom:-100px;left:50%;transform:translateX(-50%)}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(220,53,69,.1);border:1px solid rgba(220,53,69,.2);border-radius:var(--r999);font-size:11px;font-weight:700;color:var(--red-deep);margin-bottom:20px;letter-spacing:.5px}
+.hero-tag-dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.8)}}
+.hero-h1{font-family:'Syne',sans-serif;font-size:62px;font-weight:800;color:var(--text);line-height:1.04;margin-bottom:20px;letter-spacing:-2.5px}
+.hero-h1 .accent-lime{color:var(--red)}
+.hero-h1 .accent-pink{color:#FF8C42}
+.hero-sub{font-size:17px;color:var(--text2);max-width:520px;margin:0 auto 34px;line-height:1.75}
+.hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:48px}
+.hero-btn-primary{padding:13px 28px;background:var(--red);color:#fff;border:none;border-radius:var(--r14);font-size:14px;font-weight:800;cursor:pointer;font-family:'Syne',sans-serif;transition:all .2s;letter-spacing:-.2px;box-shadow:0 4px 12px rgba(220,53,69,.3)}
+.hero-btn-primary:hover{background:var(--red2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(220,53,69,.3)}
+.hero-btn-pink{padding:12px 26px;background:rgba(220,53,69,.12);color:var(--red-deep);border:1px solid rgba(220,53,69,.25);border-radius:var(--r14);font-size:14px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+.hero-btn-pink:hover{background:rgba(220,53,69,.18);border-color:var(--red2);transform:translateY(-2px)}
+.hero-btn-ghost{padding:12px 24px;background:rgba(220,53,69,.04);color:var(--text);border:1px solid var(--border3);border-radius:var(--r14);font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+.hero-btn-ghost:hover{background:rgba(220,53,69,.08);border-color:var(--red)}
+
+/* HERO STATS — fixed overlap, grid layout */
+.hero-stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:0;
+  background:var(--card);border:1px solid var(--border2);border-radius:var(--r24);
+  padding:18px 8px;max-width:720px;margin:0 auto;
+  box-shadow:0 2px 12px rgba(220,53,69,.05);
+}
+.hero-stat{text-align:center;padding:6px 10px;position:relative;min-width:0}
+.hero-stat:not(:last-child)::after{
+  content:'';position:absolute;right:0;top:50%;transform:translateY(-50%);
+  height:34px;width:1px;background:var(--border2);
+}
+.hero-stat-num{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--red);line-height:1.1;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-stat-label{font-size:10.5px;color:var(--text2);margin-top:5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+
+/* CAMPUS SHOWCASE */
+.campus-section{padding:60px 36px;max-width:1200px;margin:0 auto}
+.campus-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:36px}
+.campus-card{position:relative;border-radius:var(--r18);overflow:hidden;box-shadow:0 6px 20px rgba(220,53,69,.1);border:1px solid var(--border2);background:var(--card);transition:transform .25s,box-shadow .25s}
+.campus-card:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(220,53,69,.18)}
+.campus-img{width:100%;height:220px;object-fit:cover;display:block}
+.campus-cap{padding:14px 16px}
+.campus-cap-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--text);margin-bottom:4px}
+.campus-cap-sub{font-size:12.5px;color:var(--text2);line-height:1.55}
+
+.accredi-strip{background:var(--card2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:12px 36px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;justify-content:center;overflow:hidden}
+.accredi-item{font-size:12px;font-weight:700;color:var(--text2);display:flex;align-items:center;gap:6px;flex-shrink:0}
+.accredi-dot{width:5px;height:5px;border-radius:50%}
+
+.land-section{padding:72px 36px;max-width:1080px;margin:0 auto}
+.s-eyebrow{font-size:10px;font-weight:800;color:var(--red-deep);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px}
+.s-title{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;color:var(--text);line-height:1.1;margin-bottom:12px;letter-spacing:-1px}
+.s-sub{font-size:15px;color:var(--text2);line-height:1.75;max-width:520px}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:40px}
+.feat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r18);padding:20px;transition:all .15s;box-shadow:0 2px 6px rgba(220,53,69,.04)}
+.feat-card:hover{border-color:rgba(220,53,69,.25);transform:translateY(-2px);box-shadow:0 8px 24px rgba(220,53,69,.1)}
+.feat-icon{width:42px;height:42px;border-radius:var(--r10);display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:13px}
+.feat-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--text);margin-bottom:6px}
+.feat-desc{font-size:12.5px;color:var(--text2);line-height:1.65}
+
+.workflow-section{background:var(--card2);padding:72px 36px;text-align:center;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:30px;margin:44px auto 0;max-width:1180px;align-items:stretch}
+.step{position:relative;background:#fff;border:1px solid var(--border);border-radius:18px;padding:48px 16px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 4px 14px rgba(44,24,16,.05);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.step:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(220,53,69,.14);border-color:rgba(220,53,69,.35)}
+.step::after{content:"→";position:absolute;top:50%;right:-26px;transform:translateY(-50%);width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#DC3545;z-index:2;line-height:1}
+.step:last-child::after{display:none}
+.step-icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:25px;margin:0 auto 14px;box-shadow:0 6px 18px rgba(0,0,0,.08);flex-shrink:0}
+.step-num{position:absolute;top:14px;left:0;right:0;font-family:'Syne',sans-serif;font-size:10.5px;font-weight:800;color:rgba(44,24,16,.4);letter-spacing:1.5px;text-align:center}
+.step-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--text);margin-bottom:6px;letter-spacing:-.2px}
+.step-desc{font-size:12.5px;color:var(--text2);line-height:1.55}
+@media(max-width:880px){.steps{grid-template-columns:repeat(2,1fr);gap:18px}.step::after{display:none}}
+@media(max-width:480px){.steps{grid-template-columns:1fr;gap:14px}}
+
+.dept-section{background:var(--bg);padding:60px 36px}
+.dept-grid{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:34px}
+.dept-chip{padding:7px 16px;background:var(--card);border:1px solid var(--border2);border-radius:var(--r999);font-size:12.5px;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:6px;transition:all .15s;cursor:default;box-shadow:0 1px 3px rgba(220,53,69,.04)}
+.dept-chip:hover{background:rgba(220,53,69,.05);border-color:rgba(220,53,69,.25);color:var(--red-deep);transform:translateY(-1px)}
+.dept-dot{width:5px;height:5px;border-radius:50%;background:var(--red)}
+
+.cta-section{background:var(--card2);padding:64px 36px;text-align:center;border-top:1px solid var(--border);position:relative;overflow:hidden}
+.land-footer{background:var(--card);padding:28px 36px;border-top:1px solid var(--border)}
+
+/* LOGIN */
+.login-page{min-height:100vh;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;position:relative;overflow:hidden}
+.login-page::before{content:'';position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(220,53,69,.06),transparent 70%);top:-150px;left:-150px;pointer-events:none}
+.login-page::after{content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(255,140,66,.05),transparent 70%);bottom:-100px;right:-100px;pointer-events:none}
+.login-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--r24);padding:32px 28px;width:100%;max-width:420px;position:relative;z-index:1;box-shadow:0 24px 60px rgba(220,53,69,.1)}
+.login-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--red);margin-bottom:4px;letter-spacing:-1px}
+.login-sub{font-size:12.5px;color:var(--text3);margin-bottom:24px}
+.login-form .form-label{color:var(--text2)}
+.demo-box{margin-top:16px;background:rgba(220,53,69,.06);border:1px solid rgba(220,53,69,.18);border-radius:var(--r14);padding:13px}
+.demo-box-title{font-size:9.5px;font-weight:800;color:var(--red-deep);text-transform:uppercase;letter-spacing:1px;margin-bottom:9px}
+.demo-row{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:var(--r6);cursor:pointer;transition:background .1s;flex-wrap:wrap}
+.demo-row:hover{background:rgba(220,53,69,.08)}
+.demo-role-badge{font-size:9.5px;font-weight:800;padding:3px 9px;border-radius:var(--r999);text-transform:uppercase;letter-spacing:.4px}
+.demo-cred{font-size:11.5px;color:var(--text2);word-break:break-all}
+
+.profile-avatar-lg{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:800}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.recent-item{display:flex;align-items:center;gap:12px;padding:11px 13px;background:var(--bg3);border-radius:var(--r14);cursor:pointer;transition:all .15s;border:1px solid transparent;box-shadow:0 1px 3px rgba(220,53,69,.04)}
+.recent-item:hover{background:rgba(220,53,69,.08);border-color:rgba(220,53,69,.2);transform:translateX(3px)}
+.recent-title{font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:5px}
+
+/* RESPONSIVE — TABLET */
+@media(max-width:960px){
+  .hero{padding:60px 24px 50px}
+  .hero-h1{font-size:48px;letter-spacing:-1.5px}
+  .land-section,.workflow-section,.dept-section,.cta-section,.campus-section{padding-left:24px;padding-right:24px}
+  .land-nav,.land-topbar{padding-left:20px;padding-right:20px}
+  .land-footer{padding:24px 20px}
+}
+
+/* RESPONSIVE — MOBILE */
+@media(max-width:768px){
+  .app-shell{flex-direction:column;height:100vh}
+  .sidebar{width:100%;min-width:0;height:auto;flex-direction:row;align-items:center;border-right:none;border-bottom:1px solid var(--border);padding:0}
+  .sidebar::before{display:none}
+  .sidebar-logo{padding:10px 14px;border-bottom:none;border-right:1px solid var(--border);flex-shrink:0}
+  .sidebar-logo .brand-pill{display:none}
+  .sidebar-logo .brand-name{font-size:18px}
+  .sidebar-logo .brand-sub{display:none}
+  .sidebar-nav{display:flex;flex-direction:row;padding:6px;overflow-x:auto;gap:4px;flex:1}
+  .nav-section-label{display:none}
+  .nav-item{flex-direction:column;gap:3px;padding:6px 9px;font-size:10.5px;text-align:center;flex-shrink:0;white-space:nowrap}
+  .nav-item .nav-icon{width:24px;height:24px;font-size:12px}
+  .nav-badge{position:absolute;top:2px;right:2px;margin:0;font-size:8px;padding:1px 5px}
+  .sidebar-footer{display:none}
+  .topbar{padding:0 14px;height:52px}
+  .topbar-title{font-size:15px}
+  .icon-btn{width:34px;height:34px;font-size:14px}
+  .topbar-right .btn-sm{padding:5px 10px;font-size:11.5px}
+  .content{padding:14px}
+
+  /* Landing mobile */
+  .land-topbar{padding:8px 16px;font-size:11px}
+  .land-topbar > div:last-child{display:none}
+  .land-nav{padding:0 16px;height:58px}
+  .land-nav .btn-ghost{display:none}
+
+  .hero{padding:50px 18px 40px}
+  .hero-h1{font-size:34px;letter-spacing:-1px;line-height:1.1}
+  .hero-sub{font-size:15px;margin-bottom:26px}
+  .hero-btns{margin-bottom:36px;gap:8px}
+  .hero-btn-primary,.hero-btn-pink,.hero-btn-ghost{padding:10px 18px;font-size:13px;width:100%;justify-content:center;text-align:center}
+  .hero-btn-pink,.hero-btn-ghost{flex:1}
+  .hero-tag{font-size:10px;padding:5px 12px}
+
+  .hero-stats{
+    grid-template-columns:repeat(2,1fr);
+    padding:14px 8px;gap:6px 0;max-width:420px;
+  }
+  .hero-stat{padding:10px 8px}
+  .hero-stat:not(:last-child)::after{display:none}
+  .hero-stat:nth-child(odd)::after{
+    content:'';display:block;position:absolute;right:0;top:50%;transform:translateY(-50%);
+    height:30px;width:1px;background:var(--border2);
+  }
+  .hero-stat:nth-child(-n+2){border-bottom:1px solid var(--border2);padding-bottom:14px}
+  .hero-stat:nth-child(n+3){padding-top:14px}
+  .hero-stat-num{font-size:22px}
+  .hero-stat-label{font-size:9.5px}
+
+  .accredi-strip{padding:10px 16px;gap:14px}
+  .accredi-item{font-size:11px}
+
+  .land-section,.dept-section{padding:48px 18px}
+  .workflow-section,.cta-section,.campus-section{padding:48px 18px}
+  .s-title{font-size:28px;letter-spacing:-.5px}
+  .feat-grid{grid-template-columns:1fr;gap:10px}
+  .feat-card{padding:16px}
+  .campus-img{height:180px}
+
+  .form-row{grid-template-columns:1fr}
+  .radio-group{flex-direction:column}
+  .filter-bar{gap:6px}
+  .search-wrap{min-width:100%}
+  select.filter-sel{flex:1;min-width:0}
+
+  .modal{padding:18px;border-radius:18px}
+  .modal-title{font-size:17px}
+
+  .login-card{padding:24px 20px}
+  .login-title{font-size:24px}
+
+  .land-footer{padding:20px 16px}
+  .land-footer > div{flex-direction:column;align-items:flex-start;gap:10px}
+}
+@media(max-width:380px){
+  .hero-h1{font-size:28px}
+  .s-title{font-size:24px}
+  .hero-stat-num{font-size:19px}
+}
+.sidebar-nav::-webkit-scrollbar{height:0}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback}=React;
+const LOGO_SRC="img/cvr_logo.png";
+const IMG={
+  campusMain:"img/campus_main.png",
+  campusGarden:"img/campus_garden.png",
+  itInfra:"img/it_infra.png",
+};
+
+const USERS=[
+  {id:1,name:"Arjun Sharma",email:"arjun@cvr.ac.in",password:"student123",role:"Student",dept:"Computer Science",year:"3rd Year",rollNo:"CS21045",avatar:"AS",color:"#DC3545"},
+  {id:2,name:"Priya Nair",email:"priya@cvr.ac.in",password:"staff123",role:"Staff",dept:"Civil Engineering",designation:"Asst. Professor",avatar:"PN",color:"#FF8C42"},
+  {id:3,name:"Dr. Vikram Rao",email:"admin@cvr.ac.in",password:"admin123",role:"Admin",dept:"Administration",designation:"HOD — Grievance Cell",avatar:"VR",color:"#E74C3C"},
+  {id:4,name:"Meera Joshi",email:"meera@cvr.ac.in",password:"student456",role:"Student",dept:"Electronics",year:"2nd Year",rollNo:"EC22031",avatar:"MJ",color:"#FF6B8A"},
+  {id:5,name:"Suresh Kumar",email:"suresh@cvr.ac.in",password:"staff456",role:"Staff",dept:"IT Services",designation:"Lab Technician",avatar:"SK",color:"#9B6FA0"},
+];
+const DEPARTMENTS=["Electrical & Maintenance","IT Services","Civil & Infrastructure","Academic Affairs","Student Welfare","Finance Office","Hostel Administration","Library","Canteen & Facilities","Examination Cell"];
+const CAT_DEPT_MAP={Infrastructure:"Civil & Infrastructure",IT:"IT Services",Academic:"Academic Affairs",Facilities:"Canteen & Facilities",Other:"Student Welfare"};
+const CATEGORIES=["Infrastructure","IT","Academic","Facilities","Other"];
+const PRIORITIES=["Low","Medium","High","Urgent"];
+
+const G_INIT=[
+  {id:"GRV-001",userId:1,title:"Broken Projector in Room 204",desc:"The projector in Room 204, Block B, has been non-functional for over 2 weeks, seriously affecting lecture delivery for 60+ students.",category:"Infrastructure",priority:"High",location:"Block B, Room 204",type:"Public",status:"Resolved",assignedDept:"Electrical & Maintenance",supports:[1,4],createdAt:"2024-12-01T09:30:00",updatedAt:"2024-12-10T14:20:00",timeline:[{status:"Submitted",remark:"Grievance received.",time:"2024-12-01T09:30:00"},{status:"Seen",remark:"Reviewed by admin.",time:"2024-12-02T10:00:00"},{status:"Assigned",remark:"Assigned to Electrical & Maintenance dept.",time:"2024-12-03T09:00:00"},{status:"In Progress",remark:"Maintenance team dispatched.",time:"2024-12-04T11:30:00"},{status:"Resolved",remark:"New projector installed and tested.",time:"2024-12-10T14:20:00"}],feedback:{rating:4,text:"Quick resolution! Satisfied.",userId:1}},
+  {id:"GRV-002",userId:4,title:"Wi-Fi Dead Zone in Hostel Block C",desc:"No Wi-Fi connectivity in Block C hostel rooms (301–320). Students cannot access learning resources or submit assignments.",category:"IT",priority:"Urgent",location:"Hostel Block C",type:"Public",status:"In Progress",assignedDept:"IT Services",supports:[1,2,5],createdAt:"2024-12-05T16:45:00",updatedAt:"2024-12-08T09:15:00",timeline:[{status:"Submitted",remark:"Grievance received.",time:"2024-12-05T16:45:00"},{status:"Seen",remark:"IT team notified.",time:"2024-12-06T09:00:00"},{status:"Assigned",remark:"Assigned to IT Services dept.",time:"2024-12-07T10:00:00"},{status:"In Progress",remark:"Router replacement ordered.",time:"2024-12-08T09:15:00"}],feedback:null},
+  {id:"GRV-003",userId:1,title:"Exam Schedule Conflict — MidSem",desc:"Mid-semester exams for CS and Math are scheduled on the same date and time, making it impossible for students in the combined programme.",category:"Academic",priority:"Urgent",location:"Examination Block",type:"Public",status:"Submitted",assignedDept:null,supports:[4],createdAt:"2024-12-12T11:00:00",updatedAt:"2024-12-12T11:00:00",timeline:[{status:"Submitted",remark:"Grievance received.",time:"2024-12-12T11:00:00"}],feedback:null},
+  {id:"GRV-004",userId:2,title:"Lab AC Not Working — IT Lab 3",desc:"Air conditioning in IT Lab 3 has been malfunctioning for a month. Equipment overheating is a serious concern.",category:"Facilities",priority:"High",location:"IT Lab 3, Block A",type:"Public",status:"Seen",assignedDept:null,supports:[1,5],createdAt:"2024-11-28T14:00:00",updatedAt:"2024-11-29T10:30:00",timeline:[{status:"Submitted",remark:"Grievance received.",time:"2024-11-28T14:00:00"},{status:"Seen",remark:"Facilities team reviewing.",time:"2024-11-29T10:30:00"}],feedback:null},
+  {id:"GRV-005",userId:1,title:"Personal Fee Waiver Request",desc:"Requesting fee waiver under EWS category. Documents submitted to finance office but no response for 45 days.",category:"Academic",priority:"Medium",location:"Finance Office",type:"Private",status:"In Progress",assignedDept:"Finance Office",supports:[],createdAt:"2024-11-20T10:00:00",updatedAt:"2024-12-01T15:00:00",timeline:[{status:"Submitted",remark:"Grievance received.",time:"2024-11-20T10:00:00"},{status:"Seen",remark:"Finance dept contacted.",time:"2024-11-22T11:00:00"},{status:"Assigned",remark:"Assigned to Finance Office dept.",time:"2024-11-23T09:00:00"},{status:"In Progress",remark:"EWS verification in process.",time:"2024-12-01T15:00:00"}],feedback:null},
+  {id:"GRV-006",userId:4,title:"Canteen Food Quality Deteriorating",desc:"Food quality in the main canteen has been very poor this month. Several students have reported stomach issues. Needs urgent inspection.",category:"Facilities",priority:"High",location:"Main Canteen",type:"Public",status:"Reopened",assignedDept:"Canteen & Facilities",supports:[1,2,3,4],createdAt:"2024-11-10T08:30:00",updatedAt:"2024-12-11T09:00:00",timeline:[{status:"Submitted",remark:"Grievance received.",time:"2024-11-10T08:30:00"},{status:"Seen",remark:"Canteen manager alerted.",time:"2024-11-11T10:00:00"},{status:"Assigned",remark:"Assigned to Canteen & Facilities dept.",time:"2024-11-12T09:00:00"},{status:"In Progress",remark:"Inspection scheduled.",time:"2024-11-13T11:00:00"},{status:"Resolved",remark:"Management says quality improved.",time:"2024-11-30T14:00:00"},{status:"Reopened",remark:"Issue persists. Re-escalated.",time:"2024-12-11T09:00:00"}],feedback:{rating:1,text:"Nothing changed. Problem still there.",userId:4}},
+  {id:"GRV-007",userId:5,title:"Library Printer Jam — Recurring Issue",desc:"The shared printer in the library freezes daily and requires a manual reset. IT support has been called thrice but root cause not fixed.",category:"IT",priority:"Medium",location:"Central Library",type:"Public",status:"Resolved",assignedDept:"IT Services",supports:[2],createdAt:"2024-11-25T13:00:00",updatedAt:"2024-12-06T16:00:00",timeline:[{status:"Submitted",remark:"Grievance received.",time:"2024-11-25T13:00:00"},{status:"Assigned",remark:"Assigned to IT Services dept.",time:"2024-11-26T10:00:00"},{status:"In Progress",remark:"Printer replaced with new unit.",time:"2024-12-03T11:00:00"},{status:"Resolved",remark:"New printer fully functional.",time:"2024-12-06T16:00:00"}],feedback:{rating:5,text:"Excellent! Fixed promptly.",userId:5}},
+];
+const NOTIFS_INIT=[
+  {id:1,msg:"Your grievance GRV-001 has been resolved.",time:"2 hours ago",read:false,forUser:[1]},
+  {id:2,msg:"GRV-002 is now In Progress — IT team working on it.",time:"1 day ago",read:false,forUser:[4]},
+  {id:3,msg:"New grievance GRV-006 has been reopened.",time:"2 days ago",read:true,forUser:[3]},
+  {id:4,msg:"Admin added a remark to GRV-005.",time:"3 days ago",read:true,forUser:[1]},
+  {id:5,msg:"GRV-007 was resolved. Please rate your experience.",time:"4 days ago",read:false,forUser:[5]},
+  {id:6,msg:"Your public grievance received 3 new supports.",time:"5 days ago",read:true,forUser:[4]},
+];
+
+let _cnt=G_INIT.length;
+const newId=()=>{_cnt++;return "GRV-"+String(_cnt).padStart(3,"0");};
+const fmtDate=d=>new Date(d).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+const fmtDT=d=>new Date(d).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+
+const STATUS_CFG={
+  Submitted:{bg:"rgba(220,53,69,.12)",fg:"#A0212E",dot:"#DC3545",icon:"📝"},
+  Seen:{bg:"rgba(255,140,66,.15)",fg:"#A04E10",dot:"#FF8C42",icon:"👁️"},
+  "In Progress":{bg:"rgba(140,105,0,.15)",fg:"#8C6900",dot:"#B89000",icon:"⚙️"},
+  Resolved:{bg:"rgba(46,125,50,.15)",fg:"#2E7D32",dot:"#4CAF50",icon:"✅"},
+  Reopened:{bg:"rgba(184,62,94,.15)",fg:"#9C2553",dot:"#E91E63",icon:"🔄"},
+  Assigned:{bg:"rgba(155,111,160,.15)",fg:"#5E3A63",dot:"#9B6FA0",icon:"🏢"},
+};
+const CAT_CFG={Infrastructure:"infra",IT:"it",Academic:"academic",Facilities:"facilities",Other:"other"};
+const PRI_CFG={Low:"low",Medium:"medium",High:"high",Urgent:"urgent"};
+const PRI_CARD={Urgent:"urgent-card",High:"high-card",Medium:"",Low:"low-card"};
+
+const SPill=({status})=>{
+  const c=STATUS_CFG[status]||{bg:"rgba(220,53,69,.08)",fg:"#A0212E",dot:"#DC3545",icon:"•"};
+  return <span className="status-pill" style={{background:c.bg,color:c.fg,border:"1px solid "+c.dot+"55"}}>
+    <span style={{width:5,height:5,borderRadius:"50%",background:c.dot,display:"inline-block"}}></span>
+    {status}
+  </span>;
+};
+const Badge=({type,label})=><span className={"badge badge-"+type}>{label}</span>;
+
+const Av=({user,size=34})=>(
+  <div style={{width:size,height:size,borderRadius:"50%",background:"linear-gradient(135deg,"+user.color+"33,"+user.color+"66)",border:"1.5px solid "+user.color+"55",color:user.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:size*0.32,fontWeight:800,flexShrink:0,fontFamily:"'Syne',sans-serif"}}>
+    {user.avatar}
+  </div>
+);
+
+const CVRLogo=({size=48})=>(
+  <img src={LOGO_SRC} alt="CVR College of Engineering" width={size} height={size} className="cvr-logo-img" style={{width:size,height:size}}/>
+);
+
+function usePersist(key,fallback){
+  const [val,setVal]=useState(()=>{
+    try{const s=localStorage.getItem(key);if(s!==null)return JSON.parse(s);}catch(e){}
+    return typeof fallback==="function"?fallback():fallback;
+  });
+  const set=useCallback(upd=>{
+    setVal(prev=>{
+      const next=typeof upd==="function"?upd(prev):upd;
+      try{localStorage.setItem(key,JSON.stringify(next));}catch(e){}
+      return next;
+    });
+  },[key]);
+  return [val,set];
+}
+
+const Landing=({onLogin})=>{
+  const features=[
+    {icon:"📋",bg:"rgba(220,53,69,.12)",title:"Full Audit Trail",desc:"Every status change, remark, and assignment is logged with timestamps for complete transparency."},
+    {icon:"🔒",bg:"rgba(155,111,160,.14)",title:"Public & Private Modes",desc:"Broadcast your grievance for community support or keep it confidential between you and admin."},
+    {icon:"⚡",bg:"rgba(255,140,66,.14)",title:"Priority Routing",desc:"Urgent issues are highlighted and escalated to prevent delays in resolution."},
+    {icon:"📊",bg:"rgba(140,105,0,.13)",title:"Smart Analytics",desc:"Rich dashboards with resolution metrics, trend charts, and department-level insights."},
+    {icon:"⭐",bg:"rgba(255,107,138,.14)",title:"Feedback Loop",desc:"Rate resolved complaints and reopen if unsatisfied — closing the accountability loop."},
+    {icon:"🔔",bg:"rgba(220,53,69,.1)",title:"Real-Time Alerts",desc:"Instant in-app notifications for every status change, remark, and community support."},
+  ];
+  const steps=[
+    {t:"Submit",d:"File with details & evidence",icon:"📝",bg:"linear-gradient(135deg,#FFE5E8,#FFD0D6)",fg:"#A0212E"},
+    {t:"Review",d:"Admin routes to dept.",icon:"🔍",bg:"linear-gradient(135deg,#E9DFFF,#D4C5FF)",fg:"#4527A0"},
+    {t:"Action",d:"Team resolves the issue",icon:"⚡",bg:"linear-gradient(135deg,#FFE9D6,#FFD4A8)",fg:"#B85C00"},
+    {t:"Verify",d:"Confirm it's actually fixed",icon:"✅",bg:"linear-gradient(135deg,#D9F3DF,#B7E6C3)",fg:"#1B6E3A"},
+    {t:"Close",d:"Ticket closed with rating",icon:"🎯",bg:"linear-gradient(135deg,#FFF2C4,#FFE48A)",fg:"#8C6500"},
+  ];
+  const depts=["IT Services","Civil & Infrastructure","Academic Affairs","Finance Office","Hostel Administration","Central Library","Canteen & Facilities","Electrical & Maintenance","Student Welfare","Examination Cell"];
+  const campus=[
+    {img:IMG.campusMain,title:"Eco-Friendly Campus",sub:"Solar-powered academic blocks surrounded by lush greenery and open landscapes at Mangalpally."},
+    {img:IMG.campusGarden,title:"Modern Academic Block",sub:"Spacious classrooms and faculty offices housed in our flagship multi-storey building."},
+    {img:IMG.itInfra,title:"Advanced Computer Labs",sub:"State-of-the-art computing labs with high-end workstations supporting hands-on learning every day."},
+  ];
+  return <div className="landing">
+    <div className="land-topbar">
+      <div style={{display:"flex",alignItems:"center",gap:10}}>
+        <CVRLogo size={32}/>
+        <div><div style={{fontFamily:"'Syne',sans-serif",fontSize:14,fontWeight:800,color:"#2C1810"}}>CVR College of Engineering</div><div style={{fontSize:10,color:"rgba(44,24,16,.5)",marginTop:1}}>Autonomous · NAAC A+ · NBA Accredited</div></div>
+      </div>
+      <div style={{display:"flex",gap:14,fontSize:11,color:"rgba(44,24,16,.55)"}}>
+        <span>📍 Ibrahimpatnam, Hyderabad</span><span>🌐 cvr.ac.in</span>
+      </div>
+    </div>
+    <nav className="land-nav">
+      <div style={{display:"flex",alignItems:"center",gap:12}}>
+        <CVRLogo size={32}/>
+        <div>
+          <div style={{fontFamily:"'Syne',sans-serif",fontSize:22,fontWeight:800,color:"#DC3545",letterSpacing:-1,lineHeight:1}}>NEXORA</div>
+          <div style={{fontSize:9.5,color:"rgba(44,24,16,.5)",letterSpacing:.5,fontWeight:600,marginTop:2}}>CVR Grievance Portal</div>
+        </div>
+      </div>
+      <div style={{display:"flex",gap:7,alignItems:"center"}}>
+        <div style={{display:"flex",alignItems:"center",gap:5,fontSize:11.5,color:"#A0212E",fontWeight:700}}>
+          <span style={{width:5,height:5,borderRadius:"50%",background:"#DC3545",display:"inline-block",animation:"pulse 2s infinite"}}></span>Live
+        </div>
+        <button className="btn btn-ghost btn-sm" onClick={onLogin}>Sign In</button>
+        <button className="btn btn-primary btn-sm" onClick={onLogin}>Get Started →</button>
+      </div>
+    </nav>
+
+    <div className="hero">
+      <div className="hero-bg"><div className="hero-blob1"></div><div className="hero-blob2"></div><div className="hero-blob3"></div></div>
+      <div style={{position:"relative",zIndex:1}}>
+        <div style={{display:"flex",gap:6,justifyContent:"center",flexWrap:"wrap",marginBottom:20}}>
+          {["NAAC A+","NBA Accredited","NIRF 151–200","Autonomous (UGC)"].map(t=>(
+            <span key={t} style={{fontSize:10.5,fontWeight:700,padding:"4px 11px",borderRadius:99,background:"rgba(220,53,69,.1)",border:"1px solid rgba(220,53,69,.22)",color:"#A0212E",letterSpacing:.3}}>{t}</span>
+          ))}
+        </div>
+        <div className="hero-tag"><span className="hero-tag-dot"></span>Official CVR Grievance Management System</div>
+        <h1 className="hero-h1">Your voice,<br/><span className="accent-lime">amplified.</span><br/><span className="accent-pink">Resolved fast.</span></h1>
+        <p className="hero-sub">File, track & resolve campus complaints in one place. No more WhatsApp groups. No more ignored emails. Just action.</p>
+        <div className="hero-btns">
+          <button className="hero-btn-primary" onClick={onLogin}>🎓 Login with CVR ID</button>
+          <button className="hero-btn-pink" onClick={onLogin}>📋 Raise a Grievance</button>
+          <button className="hero-btn-ghost" onClick={onLogin}>🔍 Track Status</button>
+        </div>
+        <div className="hero-stats">
+          {[["5,000+","Students"],["300+","Faculty"],["A+","NAAC Grade"],["10+","Awards"]].map(([n,l])=>(
+            <div key={l} className="hero-stat">
+              <div className="hero-stat-num">{n}</div>
+              <div className="hero-stat-label">{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div className="accredi-strip">
+      {[["#DC3545","🏆 10x Employability Award"],["#FF8C42","🎓 NIRF Ranked"],["#B89000","🔬 NBA — 7 UG Programs"],["#9B6FA0","📍 Mangalpally, Ibrahimpatnam"]].map(([c,t])=>(
+        <div key={t} className="accredi-item"><div className="accredi-dot" style={{background:c}}></div>{t}</div>
+      ))}
+    </div>
+
+    <div className="campus-section">
+      <div style={{textAlign:"center"}}>
+        <div className="s-eyebrow">Our Campus</div>
+        <h2 className="s-title">A vibrant place to<br/>learn & grow.</h2>
+        <p className="s-sub" style={{margin:"0 auto"}}>Explore our spacious grounds, lush green spaces, and modern infrastructure that powers learning every day.</p>
+      </div>
+      <div className="campus-grid">
+        {campus.map(c=>(
+          <div key={c.title} className="campus-card">
+            <img src={c.img} alt={c.title} className="campus-img" loading="lazy"/>
+            <div className="campus-cap">
+              <div className="campus-cap-title">{c.title}</div>
+              <div className="campus-cap-sub">{c.sub}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div className="land-section">
+      <div style={{textAlign:"center"}}>
+        <div className="s-eyebrow">Why NEXORA</div>
+        <h2 className="s-title">Built for students,<br/>by CVR.</h2>
+        <p className="s-sub" style={{margin:"0 auto"}}>Replacing paper registers and lost WhatsApp messages with a real system that actually works.</p>
+      </div>
+      <div className="feat-grid">
+        {features.map(f=>(
+          <div key={f.title} className="feat-card">
+            <div className="feat-icon" style={{background:f.bg}}>{f.icon}</div>
+            <div className="feat-title">{f.title}</div>
+            <div className="feat-desc">{f.desc}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div className="workflow-section">
+      <div style={{color:"#A0212E",fontSize:10,fontWeight:800,textTransform:"uppercase",letterSpacing:2,marginBottom:8}}>How it works</div>
+      <h2 style={{fontFamily:"'Syne',sans-serif",fontSize:38,fontWeight:800,color:"#2C1810",marginBottom:8,letterSpacing:-1}}>5 steps. Problem solved.</h2>
+      <div className="steps">
+        {steps.map((s,i)=>(
+          <div key={s.t} className="step">
+            <div className="step-num">STEP {String(i+1).padStart(2,"0")}</div>
+            <div className="step-icon" style={{background:s.bg,color:s.fg}}>{s.icon}</div>
+            <div className="step-title">{s.t}</div>
+            <div className="step-desc">{s.d}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div className="dept-section">
+      <div style={{textAlign:"center",maxWidth:1080,margin:"0 auto"}}>
+        <div className="s-eyebrow" style={{textAlign:"center"}}>Coverage</div>
+        <h2 className="s-title" style={{textAlign:"center"}}>Every department,<br/>one portal.</h2>
+        <div className="dept-grid">
+          {depts.map(d=><div key={d} className="dept-chip"><div className="dept-dot"></div>{d}</div>)}
+        </div>
+      </div>
+    </div>
+
+    <div className="cta-section">
+      <div style={{position:"relative",zIndex:1}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:12,marginBottom:16,flexWrap:"wrap"}}>
+          <CVRLogo size={44}/>
+          <div style={{textAlign:"left"}}>
+            <div style={{fontFamily:"'Syne',sans-serif",fontSize:18,fontWeight:800,color:"#2C1810"}}>CVR College of Engineering</div>
+            <div style={{fontSize:11,color:"rgba(44,24,16,.5)"}}>NEXORA — Official Grievance Portal</div>
+          </div>
+        </div>
+        <h2 style={{fontFamily:"'Syne',sans-serif",fontSize:34,fontWeight:800,color:"#2C1810",marginBottom:10,letterSpacing:-1}}>Got a complaint? <span style={{color:"#DC3545"}}>Make noise.</span></h2>
+        <p style={{color:"rgba(44,24,16,.6)",fontSize:15,marginBottom:26,maxWidth:480,margin:"0 auto 26px"}}>Use your CVR credentials to log in and file or track any grievance across any department.</p>
+        <button className="hero-btn-primary" onClick={onLogin}>🎓 Access NEXORA →</button>
+      </div>
+    </div>
+
+    <div className="land-footer">
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12,marginBottom:14}}>
+        <div style={{display:"flex",alignItems:"center",gap:10}}>
+          <CVRLogo size={40}/>
+          <div><div style={{fontFamily:"'Syne',sans-serif",fontSize:14,fontWeight:800,color:"#DC3545"}}>CVR College of Engineering</div><div style={{fontSize:11,color:"rgba(44,24,16,.5)",marginTop:2}}>Mangalpally(V), Ibrahimpatnam(M), Ranga Reddy — 501 510</div></div>
+        </div>
+        <div style={{display:"flex",gap:16,fontSize:11.5,color:"rgba(44,24,16,.55)",flexWrap:"wrap"}}>
+          <span>📞 +91-40-6867 0000</span><span>✉️ info@cvr.ac.in</span>
+        </div>
+      </div>
+      <div style={{borderTop:"1px solid rgba(44,24,16,.08)",paddingTop:12,display:"flex",justifyContent:"space-between",flexWrap:"wrap",gap:8}}>
+        <div style={{fontSize:11.5,color:"rgba(44,24,16,.45)"}}>© 2025 CVR College of Engineering. NEXORA Grievance Management System.</div>
+        <div style={{fontSize:10.5,color:"rgba(44,24,16,.4)"}}>JNTUH · AICTE · NAAC · NBA</div>
+      </div>
+    </div>
+  </div>;
+};
+
+const Login=({onLogin,onBack})=>{
+  const [email,setEmail]=useState("");const [pass,setPass]=useState("");const [err,setErr]=useState("");
+  const handle=()=>{const u=USERS.find(u=>u.email===email&&u.password===pass);if(u)onLogin(u);else setErr("Wrong credentials. Try a demo account below.");};
+  const fill=u=>{setEmail(u.email);setPass(u.password);setErr("");};
+  const roleColors={Student:"#A0212E",Staff:"#A04E10",Admin:"#9C2553"};
+  return <div className="login-page">
+    <div className="login-card">
+      <div style={{textAlign:"center",marginBottom:20}}>
+        <div style={{display:"flex",justifyContent:"center",marginBottom:12}}><CVRLogo size={64}/></div>
+        <div style={{fontSize:10,color:"rgba(44,24,16,.5)",marginBottom:5,letterSpacing:1,fontWeight:700,textTransform:"uppercase"}}>CVR College of Engineering</div>
+        <div className="login-title">NEXORA</div>
+        <div className="login-sub">Official Student Grievance Management System</div>
+      </div>
+      <div className="login-form">
+        <div className="form-group"><label className="form-label">Email Address</label><input className="form-input" type="email" placeholder="you@college.edu" value={email} onChange={e=>setEmail(e.target.value)}/></div>
+        <div className="form-group"><label className="form-label">Password</label><input className="form-input" type="password" placeholder="••••••••" value={pass} onChange={e=>setPass(e.target.value)} onKeyDown={e=>e.key==="Enter"&&handle()}/></div>
+        {err&&<div style={{background:"rgba(220,53,69,.12)",border:"1px solid rgba(220,53,69,.3)",borderRadius:8,padding:"9px 13px",color:"#A0212E",fontSize:13,marginBottom:12,fontWeight:600}}>{err}</div>}
+        <button className="btn btn-primary btn-lg" style={{width:"100%",justifyContent:"center",fontFamily:"'Syne',sans-serif",fontSize:15,fontWeight:800}} onClick={handle}>Sign In →</button>
+        <div className="demo-box">
+          <div className="demo-box-title">✦ Demo Accounts</div>
+          {[USERS[0],USERS[1],USERS[2]].map(u=>(
+            <div key={u.id} className="demo-row" onClick={()=>fill(u)}>
+              <span className="demo-role-badge" style={{background:roleColors[u.role]+"22",color:roleColors[u.role],border:"1px solid "+roleColors[u.role]+"55"}}>{u.role}</span>
+              <span className="demo-cred">{u.email} / {u.password}</span>
+            </div>
+          ))}
+        </div>
+        <button className="btn btn-ghost" style={{width:"100%",justifyContent:"center",marginTop:10,color:"var(--text2)"}} onClick={onBack}>← Back to Home</button>
+      </div>
+    </div>
+  </div>;
+};
+
+const SubmitForm=({user,onSubmit,onCancel})=>{
+  const [f,setF]=useState({title:"",desc:"",category:"Infrastructure",priority:"Medium",location:"",type:"Public",image:null});
+  const [success,setSuccess]=useState(false);const [errors,setErrors]=useState({});
+  const validate=()=>{const e={};if(!f.title.trim())e.title="Title required";if(!f.desc.trim())e.desc="Description required";if(!f.location.trim())e.location="Location required";return e;};
+  const handle=()=>{const e=validate();if(Object.keys(e).length){setErrors(e);return;}const g={id:newId(),userId:user.id,title:f.title,desc:f.desc,category:f.category,priority:f.priority,location:f.location,type:f.type,status:"Submitted",assignedDept:null,supports:[],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),timeline:[{status:"Submitted",remark:"Grievance received.",time:new Date().toISOString()}],feedback:null};onSubmit(g);setSuccess(true);};
+  if(success)return <div style={{textAlign:"center",padding:"48px 20px"}}>
+    <div style={{width:70,height:70,background:"rgba(46,125,50,.15)",border:"1px solid rgba(46,125,50,.35)",borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:30,margin:"0 auto 18px"}}>✅</div>
+    <h3 style={{fontFamily:"'Syne',sans-serif",fontSize:24,fontWeight:800,color:"#A0212E",marginBottom:8}}>Grievance Filed!</h3>
+    <p style={{color:"var(--text2)",fontSize:14,marginBottom:22,lineHeight:1.65}}>Your complaint is registered and under review. Track progress in My Complaints.</p>
+    <button className="btn btn-primary" onClick={onCancel}>View My Complaints</button>
+  </div>;
+  const err=k=>errors[k]&&<div style={{color:"#A0212E",fontSize:11.5,marginTop:4,fontWeight:600}}>{errors[k]}</div>;
+  return <div>
+    <div className="form-group"><label className="form-label">Grievance Title *</label><input className="form-input" placeholder="e.g. Broken projector in Room 204" value={f.title} onChange={e=>{setF({...f,title:e.target.value});setErrors({...errors,title:""})}} style={errors.title?{borderColor:"#DC3545"}:{}}/>{err("title")}</div>
+    <div className="form-group"><label className="form-label">Description *</label><textarea className="form-input" placeholder="Describe the issue in detail — dates, frequency, impact on others..." value={f.desc} onChange={e=>{setF({...f,desc:e.target.value});setErrors({...errors,desc:""})}} style={errors.desc?{borderColor:"#DC3545"}:{}}/>{err("desc")}</div>
+    <div className="form-row">
+      <div className="form-group"><label className="form-label">Category</label><select className="form-input" value={f.category} onChange={e=>setF({...f,category:e.target.value})}>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></div>
+      <div className="form-group"><label className="form-label">Priority</label><select className="form-input" value={f.priority} onChange={e=>setF({...f,priority:e.target.value})}>{PRIORITIES.map(p=><option key={p}>{p}</option>)}</select></div>
+    </div>
+    <div className="form-group"><label className="form-label">Location *</label><input className="form-input" placeholder="e.g. Block B, Room 204" value={f.location} onChange={e=>{setF({...f,location:e.target.value});setErrors({...errors,location:""})}} style={errors.location?{borderColor:"#DC3545"}:{}}/>{err("location")}</div>
+    <div className="form-group">
+      <label className="form-label">Visibility</label>
+      <div className="radio-group">
+        {[["Public","🌐","Everyone can see & support"],["Private","🔒","Only you & admin"]].map(([t,ic,sub])=>(
+          <div key={t} className={"radio-opt"+(f.type===t?" selected":"")} onClick={()=>setF({...f,type:t})}>
+            <div className="radio-dot"></div><span>{ic}</span>
+            <div><div style={{fontWeight:700,fontSize:13}}>{t}</div><div style={{fontSize:11,opacity:.7}}>{sub}</div></div>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div className="form-group">
+      <label className="form-label">Attach Evidence (Optional)</label>
+      <div className="upload-zone" onClick={()=>document.getElementById("img-up").click()}>
+        <div style={{fontSize:24,marginBottom:6,opacity:.5}}>📎</div>
+        <div style={{fontSize:13,color:"var(--text2)",fontWeight:500}}>{f.image?"✓ "+f.image:"Click to upload (JPG, PNG, PDF) · Max 10MB"}</div>
+        <input id="img-up" type="file" accept="image/*,.pdf" className="hidden" onChange={e=>e.target.files[0]&&setF({...f,image:e.target.files[0].name})}/>
+      </div>
+    </div>
+    <div style={{display:"flex",gap:9,justifyContent:"flex-end",marginTop:4,flexWrap:"wrap"}}>
+      {onCancel&&<button className="btn btn-outline" onClick={onCancel}>Cancel</button>}
+      <button className="btn btn-primary" onClick={handle}>Submit Grievance →</button>
+    </div>
+  </div>;
+};
+
+const GDetail=({g,user,grievances,setGrievances,onClose})=>{
+  const [showFB,setShowFB]=useState(g.status==="Resolved"&&!g.feedback&&g.userId===user.id);
+  const [rating,setRating]=useState(0);const [fbText,setFbText]=useState("");
+  const owner=USERS.find(u=>u.id===g.userId)||USERS[0];
+  const supported=g.supports.includes(user.id);const isOwner=user.id===g.userId;
+  const toggleSupport=()=>{if(isOwner)return;const ns=supported?g.supports.filter(i=>i!==user.id):[...g.supports,user.id];setGrievances(prev=>prev.map(x=>x.id===g.id?{...x,supports:ns}:x));};
+  const submitFB=(reopen=false)=>{
+    if(!reopen&&rating===0)return;
+    setGrievances(prev=>prev.map(x=>x.id===g.id?{...x,feedback:reopen?{rating:0,text:"User reopened ticket.",userId:user.id}:{rating,text:fbText,userId:user.id},status:reopen?"Reopened":x.status,timeline:reopen?[...x.timeline,{status:"Reopened",remark:"User not satisfied — ticket reopened.",time:new Date().toISOString()}]:x.timeline}:x));
+    setShowFB(false);
+  };
+  return <div className="modal-bg" onClick={e=>e.target===e.currentTarget&&onClose()}>
+    <div className="modal">
+      <div className="modal-header">
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{fontSize:11,color:"var(--text3)",fontWeight:700,marginBottom:5,letterSpacing:.5}}>{g.id} · {fmtDate(g.createdAt)}</div>
+          <div className="modal-title">{g.title}</div>
+        </div>
+        <button className="modal-close" onClick={onClose}>✕</button>
+      </div>
+      <div className="tag-row"><SPill status={g.status}/><Badge type={CAT_CFG[g.category]} label={g.category}/><Badge type={PRI_CFG[g.priority]} label={g.priority}/><Badge type={g.type==="Public"?"public":"private"} label={g.type}/></div>
+      <div style={{display:"flex",flexWrap:"wrap",gap:14,marginBottom:14}}>
+        {[["📍",g.location],["👤",owner.name],["👍",g.supports.length+" support"+(g.supports.length!==1?"s":"")],[g.assignedDept?"🏢":null,g.assignedDept||"Unassigned"]].filter(r=>r[0]).map(([ic,v],i)=>(
+          <span key={i} style={{fontSize:12.5,color:"var(--text2)",fontWeight:600,display:"flex",alignItems:"center",gap:4}}>{ic} {v}</span>
+        ))}
+      </div>
+      <p style={{fontSize:14,color:"var(--text)",lineHeight:1.75,marginBottom:16,background:"rgba(220,53,69,.05)",borderRadius:10,padding:"12px 14px",border:"1px solid rgba(220,53,69,.1)"}}>{g.desc}</p>
+      {g.type==="Public"&&!isOwner&&<div style={{marginBottom:16}}><button className={"support-btn"+(supported?" supported":"")} onClick={toggleSupport} style={{fontSize:13,padding:"7px 16px"}}>{supported?"✓ Supported":"👍 Support this issue"}</button></div>}
+      <div style={{fontFamily:"'Syne',sans-serif",fontSize:15,fontWeight:800,color:"#2C1810",marginBottom:12}}>Status Timeline</div>
+      <ul className="timeline">
+        {[...g.timeline].reverse().map((t,i)=>{
+          const c=STATUS_CFG[t.status]||{bg:"rgba(220,53,69,.08)",fg:"#A0212E",icon:"•"};
+          return <li key={i} className="tl-item">
+            <div className="tl-dot" style={{background:c.bg,border:"1px solid "+c.fg+"55",color:c.fg}}>{c.icon}</div>
+            <div className="tl-body">
+              <div className="tl-head"><SPill status={t.status}/></div>
+              <div className="tl-time">{fmtDT(t.time)}</div>
+              {t.remark&&<div className="tl-remark">{t.remark}</div>}
+            </div>
+          </li>;
+        })}
+      </ul>
+      {showFB&&<div style={{background:"rgba(220,53,69,.08)",border:"1px solid rgba(220,53,69,.2)",borderRadius:12,padding:18,marginTop:12}}>
+        <div style={{fontWeight:800,color:"#A0212E",marginBottom:11,fontFamily:"'Syne',sans-serif",fontSize:15}}>How was the resolution?</div>
+        <div className="stars" style={{marginBottom:11}}>{[1,2,3,4,5].map(s=><span key={s} className={"star"+(rating>=s?" active":"")} onClick={()=>setRating(s)}>★</span>)}</div>
+        <textarea className="form-input" placeholder="Share your feedback (optional)..." style={{marginBottom:11,minHeight:70}} value={fbText} onChange={e=>setFbText(e.target.value)}/>
+        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+          <button className="btn btn-primary btn-sm" onClick={()=>submitFB(false)}>Submit Feedback</button>
+          <button className="btn btn-danger btn-sm" onClick={()=>submitFB(true)}>🔄 Reopen Ticket</button>
+        </div>
+      </div>}
+      {g.feedback&&!showFB&&<div style={{background:"var(--card2)",border:"1px solid var(--border2)",borderRadius:12,padding:14,marginTop:12}}>
+        <div style={{fontSize:12,fontWeight:700,color:"var(--text2)",marginBottom:6,textTransform:"uppercase",letterSpacing:.5}}>User Feedback</div>
+        {g.feedback.rating>0&&<div className="stars" style={{marginBottom:6}}>{[1,2,3,4,5].map(s=><span key={s} className={"star"+(g.feedback.rating>=s?" active":"")} style={{fontSize:18,cursor:"default"}}>★</span>)}</div>}
+        {g.feedback.text&&<div style={{fontSize:13.5,color:"var(--text)",lineHeight:1.55}}>"{g.feedback.text}"</div>}
+      </div>}
+    </div>
+  </div>;
+};
+
+const AdminManage=({g,grievances,setGrievances,onClose})=>{
+  const [status,setStatus]=useState(g.status);const [dept,setDept]=useState(g.assignedDept||CAT_DEPT_MAP[g.category]||"");const [remark,setRemark]=useState("");
+  const save=()=>{let tl=[...g.timeline];const now=new Date().toISOString();if(dept&&dept!==g.assignedDept)tl=[...tl,{status:"Assigned",remark:"Assigned to "+dept+" department.",time:now}];if(status!==g.status)tl=[...tl,{status,remark:remark||"Status changed to "+status+".",time:now}];else if(remark.trim()&&dept===g.assignedDept)tl=[...tl,{status:g.status,remark,time:now}];setGrievances(prev=>prev.map(x=>x.id===g.id?{...x,status,assignedDept:dept||null,updatedAt:now,timeline:tl}:x));onClose();};
+  return <div className="modal-bg" onClick={e=>e.target===e.currentTarget&&onClose()}>
+    <div className="modal" style={{maxWidth:470}}>
+      <div className="modal-header"><div className="modal-title">Manage Grievance</div><button className="modal-close" onClick={onClose}>✕</button></div>
+      <div style={{background:"rgba(220,53,69,.06)",borderRadius:10,padding:"12px 14px",marginBottom:16,border:"1px solid rgba(220,53,69,.15)"}}>
+        <div style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:14,color:"#2C1810",marginBottom:2}}>{g.id} — {g.title}</div>
+        <div style={{fontSize:12,color:"var(--text2)"}}>{g.category} · {g.location} · {USERS.find(u=>u.id===g.userId)?.name}</div>
+      </div>
+      <div className="form-group"><label className="form-label">🏢 Assign to Department</label><select className="form-input" value={dept} onChange={e=>setDept(e.target.value)}><option value="">— Unassigned —</option>{DEPARTMENTS.map(d=><option key={d} value={d}>{d}</option>)}</select>{!dept&&<div style={{marginTop:4,fontSize:11.5,color:"var(--text2)"}}>Suggested: <span style={{color:"#A0212E",cursor:"pointer",fontWeight:700}} onClick={()=>setDept(CAT_DEPT_MAP[g.category]||"")}>{CAT_DEPT_MAP[g.category]}</span></div>}</div>
+      <div className="form-group"><label className="form-label">📌 Status</label><select className="form-input" value={status} onChange={e=>setStatus(e.target.value)}>{["Submitted","Seen","In Progress","Resolved","Reopened"].map(s=><option key={s}>{s}</option>)}</select></div>
+      <div className="form-group"><label className="form-label">💬 Admin Remark</label><textarea className="form-input" placeholder="Describe action taken or instructions..." value={remark} onChange={e=>setRemark(e.target.value)}/></div>
+      <div style={{display:"flex",gap:9,justifyContent:"flex-end",flexWrap:"wrap"}}>
+        <button className="btn btn-outline" onClick={onClose}>Cancel</button>
+        <button className="btn btn-primary" onClick={save}>Save Changes</button>
+      </div>
+    </div>
+  </div>;
+};
+
+const Analytics=({grievances})=>{
+  const catRef=useRef();const stRef=useRef();const mRef=useRef();
+  const cats=CATEGORIES.map(c=>({cat:c,count:grievances.filter(g=>g.category===c).length}));
+  const sts=["Submitted","Seen","In Progress","Resolved","Reopened"].map(s=>({s,count:grievances.filter(g=>g.status===s).length}));
+  const resolved=grievances.filter(g=>g.status==="Resolved").length;
+  const rate=grievances.length?Math.round(resolved/grievances.length*100):0;
+  useEffect(()=>{
+    Chart.defaults.color="rgba(44,24,16,.6)";
+    Chart.defaults.borderColor="rgba(44,24,16,.08)";
+    const colorsBar=["#DC3545","#9B6FA0","#FF2D78","#FF8C42","#B89000"];
+    const colorsDo=["#DC3545","#FF8C42","#B89000","#4CAF50","#E91E63"];
+    if(catRef.current){const ctx=catRef.current.getContext("2d");const ex=Chart.getChart(ctx);if(ex)ex.destroy();new Chart(ctx,{type:"bar",data:{labels:cats.map(c=>c.cat),datasets:[{data:cats.map(c=>c.count),backgroundColor:colorsBar,borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:"rgba(44,24,16,.05)"},ticks:{color:"rgba(44,24,16,.5)",font:{family:"Inter",size:11}}},x:{grid:{display:false},ticks:{color:"rgba(44,24,16,.5)",font:{family:"Inter",size:11}}}}}})}
+    if(stRef.current){const ctx=stRef.current.getContext("2d");const ex=Chart.getChart(ctx);if(ex)ex.destroy();new Chart(ctx,{type:"doughnut",data:{labels:sts.map(s=>s.s),datasets:[{data:sts.map(s=>s.count),backgroundColor:colorsDo,borderWidth:0,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:"72%",plugins:{legend:{position:"right",labels:{color:"rgba(44,24,16,.65)",font:{family:"Inter",size:12},padding:14}}}}})}
+    if(mRef.current){const ctx=mRef.current.getContext("2d");const ex=Chart.getChart(ctx);if(ex)ex.destroy();new Chart(ctx,{type:"line",data:{labels:["Aug","Sep","Oct","Nov","Dec"],datasets:[{label:"Submitted",data:[8,15,11,19,14],borderColor:"#DC3545",backgroundColor:"rgba(220,53,69,.08)",fill:true,tension:.4,pointRadius:4,pointBackgroundColor:"#DC3545"},{label:"Resolved",data:[5,12,9,16,10],borderColor:"#9B6FA0",backgroundColor:"rgba(155,111,160,.08)",fill:true,tension:.4,pointRadius:4,pointBackgroundColor:"#9B6FA0"}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"rgba(44,24,16,.65)",font:{family:"Inter",size:12}}}},scales:{y:{beginAtZero:true,grid:{color:"rgba(44,24,16,.05)"},ticks:{color:"rgba(44,24,16,.5)"}},x:{grid:{display:false},ticks:{color:"rgba(44,24,16,.5)"}}}}})}
+  },[grievances]);
+  const topP=[...grievances.filter(g=>g.type==="Public")].sort((a,b)=>b.supports.length-a.supports.length).slice(0,4);
+  return <div>
+    <div style={{marginBottom:20}}>
+      <h2 style={{fontFamily:"'Syne',sans-serif",fontSize:26,fontWeight:800,color:"#2C1810",letterSpacing:-.5}}>Analytics & Insights</h2>
+      <p style={{color:"var(--text2)",fontSize:14,marginTop:3}}>Institutional grievance metrics and trends.</p>
+    </div>
+    <div className="stats-grid" style={{marginBottom:16}}>
+      {[[grievances.length,"Total","📊","lime"],[rate+"%","Resolution","✅","purple"],[grievances.filter(g=>g.priority==="Urgent").length,"Urgent","🚨","pink"],[grievances.filter(g=>g.type==="Public").length,"Public","🌐","cyan"]].map(([v,l,ic,c])=>(
+        <div key={l} className={"stat-card "+c}><span className="stat-icon-big">{ic}</span><div className="stat-num">{v}</div><div className="stat-label">{l}</div></div>
+      ))}
+    </div>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))",gap:12,marginBottom:12}}>
+      <div className="card"><div style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:15,color:"#2C1810",marginBottom:12}}>By Category</div><div className="chart-wrap"><canvas ref={catRef}/></div></div>
+      <div className="card"><div style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:15,color:"#2C1810",marginBottom:12}}>Status Breakdown</div><div className="chart-wrap"><canvas ref={stRef}/></div></div>
+    </div>
+    <div className="card" style={{marginBottom:12}}><div style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:15,color:"#2C1810",marginBottom:12}}>Monthly Trends</div><div className="chart-wrap"><canvas ref={mRef}/></div></div>
+    <div className="card">
+      <div style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:15,color:"#2C1810",marginBottom:12}}>Most Supported Public Issues</div>
+      {topP.length===0?<div className="empty-state"><div className="empty-icon">📭</div><div className="empty-title">No public issues</div></div>:
+        topP.map(g=>(
+          <div key={g.id} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"10px 0",borderBottom:"1px solid rgba(44,24,16,.06)",gap:10}}>
+            <div style={{minWidth:0}}><div style={{fontSize:13.5,fontWeight:600,color:"#2C1810"}}>{g.title}</div><div style={{fontSize:12,color:"var(--text2)",marginTop:2}}>{g.category} · {g.location}</div></div>
+            <div style={{display:"flex",alignItems:"center",gap:4,fontSize:13,fontWeight:800,color:"#A0212E",flexShrink:0}}>👍 {g.supports.length}</div>
+          </div>
+        ))
+      }
+    </div>
+  </div>;
+};
+
+const App=()=>{
+  const [page,setPage]=usePersist("nxp4","landing");
+  const [user,setUser]=usePersist("nxu4",null);
+  const [nav,setNav]=usePersist("nxn4","overview");
+  const [grievances,setGrievances]=usePersist("nxg4",G_INIT);
+  const [notifs,setNotifs]=usePersist("nxnot4",NOTIFS_INIT);
+  const [selected,setSelected]=useState(null);
+  const [adminTgt,setAdminTgt]=useState(null);
+  const [search,setSearch]=useState("");
+  const [filters,setFilters]=useState({cat:"All",status:"All",priority:"All",type:"All",sort:"latest"});
+
+  useEffect(()=>{const mx=grievances.reduce((m,g)=>{const n=parseInt((g.id||"GRV-000").replace("GRV-",""),10);return n>m?n:m;},G_INIT.length);if(mx>_cnt)_cnt=mx;},[grievances]);
+
+  const login=u=>{setUser(u);setPage("app");setNav("overview");};
+  const logout=()=>{setUser(null);setPage("landing");};
+  const addG=g=>{setGrievances(prev=>[g,...prev]);setNav("complaints");};
+  const myG=grievances.filter(g=>g.userId===user?.id);
+  const pubG=grievances.filter(g=>g.type==="Public");
+  const unread=notifs.filter(n=>!n.read&&(n.forUser||[]).includes(user?.id)).length;
+
+  const applyF=list=>{
+    let r=[...list];
+    if(search)r=r.filter(g=>g.title.toLowerCase().includes(search.toLowerCase())||g.desc.toLowerCase().includes(search.toLowerCase()));
+    if(filters.cat!=="All")r=r.filter(g=>g.category===filters.cat);
+    if(filters.status!=="All")r=r.filter(g=>g.status===filters.status);
+    if(filters.priority!=="All")r=r.filter(g=>g.priority===filters.priority);
+    if(filters.type!=="All")r=r.filter(g=>g.type===filters.type);
+    if(filters.sort==="latest")r.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+    if(filters.sort==="oldest")r.sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
+    if(filters.sort==="supported")r.sort((a,b)=>b.supports.length-a.supports.length);
+    if(filters.sort==="urgent")r.sort((a,b)=>{const p={Urgent:4,High:3,Medium:2,Low:1};return p[b.priority]-p[a.priority];});
+    return r;
+  };
+
+  if(page==="landing")return <Landing onLogin={()=>setPage("login")}/>;
+  if(page==="login")return <Login onLogin={login} onBack={()=>setPage("landing")}/>;
+
+  const sNav=[{id:"overview",icon:"🏠",label:"Home"},{id:"complaints",icon:"📋",label:"My Complaints"},{id:"public",icon:"🌐",label:"Public Board"},{id:"submit",icon:"✏️",label:"New"},{id:"notifications",icon:"🔔",label:"Alerts",badge:unread||null},{id:"analytics",icon:"📊",label:"Analytics"},{id:"profile",icon:"👤",label:"Profile"}];
+  const aNav=[{id:"overview",icon:"🏠",label:"Dashboard"},{id:"manage",icon:"📂",label:"All"},{id:"public",icon:"🌐",label:"Public Board"},{id:"analytics",icon:"📊",label:"Analytics"},{id:"notifications",icon:"🔔",label:"Alerts",badge:unread||null},{id:"profile",icon:"👤",label:"Profile"}];
+  const navItems=user?.role==="Admin"?aNav:sNav;
+  const pTitle={overview:"Overview",complaints:"My Complaints",public:"Public Board",submit:"New Complaint",manage:"All Grievances",notifications:"Notifications",profile:"My Profile",analytics:"Analytics"}[nav]||"NEXORA";
+  const switchNav=id=>{setNav(id);setSearch("");setFilters({cat:"All",status:"All",priority:"All",type:"All",sort:"latest"});};
+
+  const renderContent=()=>{
+    if(nav==="submit")return <div className="card card-xl" style={{maxWidth:630}}>
+      <div style={{marginBottom:18}}><h2 style={{fontFamily:"'Syne',sans-serif",fontSize:24,fontWeight:800,color:"#2C1810",letterSpacing:-.5}}>Submit New Grievance</h2><p style={{color:"var(--text2)",fontSize:13.5,marginTop:4}}>Be detailed — faster description = faster resolution.</p></div>
+      <SubmitForm user={user} onSubmit={addG} onCancel={()=>switchNav("complaints")}/>
+    </div>;
+
+    if(nav==="profile")return <div className="card card-xl" style={{maxWidth:490}}>
+      <div style={{display:"flex",alignItems:"center",gap:16,marginBottom:20,flexWrap:"wrap"}}>
+        <div className="profile-avatar-lg" style={{background:"linear-gradient(135deg,"+user.color+"22,"+user.color+"44)",border:"1.5px solid "+user.color+"55",color:user.color,fontFamily:"'Syne',sans-serif"}}>{user.avatar}</div>
+        <div><div style={{fontFamily:"'Syne',sans-serif",fontSize:22,fontWeight:800,color:"#2C1810",letterSpacing:-.4}}>{user.name}</div><div style={{fontSize:13,color:"var(--text2)",marginTop:3}}>{user.role} · {user.dept}</div></div>
+      </div>
+      <div style={{borderTop:"1px solid rgba(44,24,16,.08)",paddingTop:14}}>
+        {[["Email",user.email],["Role",user.role],["Department",user.dept],user.year&&["Year",user.year],user.rollNo&&["Roll No",user.rollNo],user.designation&&["Designation",user.designation]].filter(Boolean).map(([k,v])=>(
+          <div key={k} style={{display:"flex",justifyContent:"space-between",padding:"10px 0",borderBottom:"1px solid rgba(44,24,16,.06)",gap:10,flexWrap:"wrap"}}>
+            <span style={{fontSize:12.5,color:"var(--text2)",fontWeight:600}}>{k}</span>
+            <span style={{fontSize:13.5,fontWeight:600,color:"#2C1810",textAlign:"right",wordBreak:"break-all"}}>{v}</span>
+          </div>
+        ))}
+      </div>
+      {user.role!=="Admin"&&<div style={{display:"flex",gap:10,marginTop:16}}>
+        <div className="stat-card lime" style={{flex:1,padding:"14px 16px"}}><span className="stat-icon-big" style={{fontSize:15}}>📋</span><div className="stat-num" style={{fontSize:26}}>{myG.length}</div><div className="stat-label">Filed</div></div>
+        <div className="stat-card purple" style={{flex:1,padding:"14px 16px"}}><span className="stat-icon-big" style={{fontSize:15}}>✅</span><div className="stat-num" style={{fontSize:26}}>{myG.filter(g=>g.status==="Resolved").length}</div><div className="stat-label">Resolved</div></div>
+      </div>}
+      <button className="btn btn-danger" style={{marginTop:16,width:"100%",justifyContent:"center"}} onClick={logout}>Sign Out</button>
+      {user.role==="Admin"&&<button className="btn btn-ghost btn-sm" style={{marginTop:8,width:"100%",justifyContent:"center",color:"var(--text3)",fontSize:11.5}} onClick={()=>{if(window.confirm("Reset ALL data to demo defaults?")){localStorage.clear();window.location.reload();}}}>🗑 Reset to Demo Data</button>}
+    </div>;
+
+    if(nav==="notifications")return <div className="card">
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16,flexWrap:"wrap",gap:8}}>
+        <h3 style={{fontFamily:"'Syne',sans-serif",fontSize:20,fontWeight:800,color:"#2C1810"}}>Notifications</h3>
+        <button className="btn btn-ghost btn-sm" onClick={()=>setNotifs(prev=>prev.map(n=>({...n,read:true})))}>Mark all read</button>
+      </div>
+      {notifs.filter(n=>(n.forUser||[]).includes(user.id)||user.role==="Admin").length===0
+        ?<div className="empty-state"><div className="empty-icon">🔔</div><div className="empty-title">No notifications</div></div>
+        :notifs.filter(n=>(n.forUser||[]).includes(user.id)||user.role==="Admin").map(n=>(
+          <div key={n.id} className="notif-item">
+            <div className="notif-indicator" style={{background:n.read?"rgba(44,24,16,.18)":"#DC3545"}}></div>
+            <div><div className="notif-msg" style={{fontWeight:n.read?400:600}}>{n.msg}</div><div className="notif-time">{n.time}</div></div>
+          </div>
+        ))
+      }
+    </div>;
+
+    if(nav==="analytics")return <Analytics grievances={grievances}/>;
+
+    if(nav==="public"){
+      const filtered=applyF(pubG);
+      return <div>
+        <div className="filter-bar">
+          <div className="search-wrap"><span className="search-icon">🔍</span><input className="search-input" placeholder="Search public issues..." value={search} onChange={e=>setSearch(e.target.value)}/></div>
+          <select className="filter-sel" value={filters.cat} onChange={e=>setFilters({...filters,cat:e.target.value})}><option value="All">All Categories</option>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select>
+          <select className="filter-sel" value={filters.status} onChange={e=>setFilters({...filters,status:e.target.value})}><option value="All">All Status</option>{["Submitted","Seen","In Progress","Resolved","Reopened"].map(s=><option key={s}>{s}</option>)}</select>
+          <select className="filter-sel" value={filters.sort} onChange={e=>setFilters({...filters,sort:e.target.value})}><option value="latest">Latest</option><option value="supported">Most Supported</option><option value="urgent">Urgent First</option></select>
+        </div>
+        {filtered.length===0
+          ?<div className="empty-state"><div className="empty-icon">📭</div><div className="empty-title">No public grievances found</div><div className="empty-sub">Try adjusting your filters.</div></div>
+          :<div style={{display:"grid",gap:10}}>
+            {filtered.map(g=>{
+              const supported=g.supports.includes(user.id);const isOwner=user.id===g.userId;
+              return <div key={g.id} className={"g-card "+(PRI_CARD[g.priority]||"")}>
+                <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:7,gap:8,flexWrap:"wrap"}}>
+                  <div className="gc-title">{g.title}</div><SPill status={g.status}/>
+                </div>
+                <div className="tag-row"><Badge type={CAT_CFG[g.category]} label={g.category}/><Badge type={PRI_CFG[g.priority]} label={g.priority}/></div>
+                <div className="gc-desc">{g.desc.substring(0,140)}...</div>
+                <div className="gc-footer">
+                  <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
+                    <div style={{fontSize:12,color:"var(--text2)",fontWeight:500}}>📍 {g.location}</div>
+                    <div style={{fontSize:12,color:"var(--text2)",fontWeight:500}}>📅 {fmtDate(g.createdAt)}</div>
+                  </div>
+                  <div style={{display:"flex",gap:7,alignItems:"center"}}>
+                    <button className={"support-btn"+(supported?" supported":"")} onClick={()=>{if(isOwner)return;const ns=supported?g.supports.filter(i=>i!==user.id):[...g.supports,user.id];setGrievances(prev=>prev.map(x=>x.id===g.id?{...x,supports:ns}:x));}} disabled={isOwner}>{supported?"✓":"👍"} {g.supports.length}</button>
+                    <button className="btn btn-outline btn-sm" onClick={()=>setSelected(g)}>View →</button>
+                  </div>
+                </div>
+              </div>;
+            })}
+          </div>
+        }
+      </div>;
+    }
+
+    if(nav==="complaints"||nav==="manage"){
+      const pool=nav==="manage"?grievances:myG;
+      const filtered=applyF(pool);
+      return <div>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10,gap:10,flexWrap:"wrap"}}>
+          {nav!=="manage"&&<button className="btn btn-primary btn-sm" onClick={()=>switchNav("submit")}>✏️ New Complaint</button>}
+          <span style={{fontSize:12,color:"var(--text2)",fontWeight:600,marginLeft:"auto"}}>{filtered.length} result{filtered.length!==1?"s":""}</span>
+        </div>
+        <div className="filter-bar">
+          <div className="search-wrap"><span className="search-icon">🔍</span><input className="search-input" placeholder="Search..." value={search} onChange={e=>setSearch(e.target.value)}/></div>
+          <select className="filter-sel" value={filters.cat} onChange={e=>setFilters({...filters,cat:e.target.value})}><option value="All">All Categories</option>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select>
+          <select className="filter-sel" value={filters.status} onChange={e=>setFilters({...filters,status:e.target.value})}><option value="All">All Status</option>{["Submitted","Seen","In Progress","Resolved","Reopened"].map(s=><option key={s}>{s}</option>)}</select>
+          <select className="filter-sel" value={filters.priority} onChange={e=>setFilters({...filters,priority:e.target.value})}><option value="All">All Priority</option>{PRIORITIES.map(p=><option key={p}>{p}</option>)}</select>
+          <select className="filter-sel" value={filters.sort} onChange={e=>setFilters({...filters,sort:e.target.value})}><option value="latest">Latest</option><option value="oldest">Oldest</option><option value="urgent">Urgent First</option><option value="supported">Most Supported</option></select>
+        </div>
+        {filtered.length===0
+          ?<div className="empty-state"><div className="empty-icon">📭</div><div className="empty-title">No grievances found</div><div className="empty-sub">Try different filters or submit a new complaint.</div></div>
+          :<div className="card" style={{padding:0,overflow:"hidden"}}>
+            <div className="tbl-wrap">
+            <table className="tbl">
+              <thead><tr><th>ID</th><th>Title</th><th>Category</th><th>Department</th><th>Priority</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+              <tbody>{filtered.map(g=>(
+                <tr key={g.id}>
+                  <td style={{fontWeight:700,fontSize:11.5,color:"var(--text2)"}}>{g.id}</td>
+                  <td><div style={{fontWeight:600,fontSize:13.5,color:"#2C1810",maxWidth:220}}>{g.title}</div>{nav==="manage"&&<div style={{fontSize:11,color:"var(--text2)",marginTop:2}}>{USERS.find(u=>u.id===g.userId)?.name}</div>}</td>
+                  <td><Badge type={CAT_CFG[g.category]} label={g.category}/></td>
+                  <td>{g.assignedDept?<span style={{fontSize:11,fontWeight:700,color:"#A0212E",background:"rgba(220,53,69,.12)",padding:"3px 8px",borderRadius:99,border:"1px solid rgba(220,53,69,.22)",whiteSpace:"nowrap"}}>{g.assignedDept}</span>:<span style={{fontSize:12,color:"var(--text3)"}}>—</span>}</td>
+                  <td><Badge type={PRI_CFG[g.priority]} label={g.priority}/></td>
+                  <td><SPill status={g.status}/></td>
+                  <td style={{fontSize:11.5,color:"var(--text2)",fontWeight:500,whiteSpace:"nowrap"}}>{fmtDate(g.createdAt)}</td>
+                  <td><div style={{display:"flex",gap:6}}>
+                    <button className="btn btn-outline btn-sm" onClick={()=>setSelected(g)}>View</button>
+                    {nav==="manage"&&<button className="btn btn-primary btn-sm" onClick={()=>setAdminTgt(g)}>Manage</button>}
+                  </div></td>
+                </tr>
+              ))}</tbody>
+            </table>
+            </div>
+          </div>
+        }
+      </div>;
+    }
+
+    const stats=user.role==="Admin"
+      ?[[grievances.length,"Total","📊","lime"],[grievances.filter(g=>g.status==="Submitted").length,"Pending","📥","gray"],[grievances.filter(g=>g.status==="In Progress").length,"In Progress","⚙️","cyan"],[grievances.filter(g=>g.status==="Resolved").length,"Resolved","✅","purple"],[grievances.filter(g=>g.status==="Reopened").length,"Reopened","🔄","pink"],[grievances.filter(g=>g.priority==="Urgent").length,"Urgent","🚨","orange"]]
+      :[[myG.length,"Total Filed","📋","lime"],[myG.filter(g=>g.status==="In Progress").length,"In Progress","⚙️","cyan"],[myG.filter(g=>g.status==="Resolved").length,"Resolved","✅","purple"],[pubG.filter(g=>g.supports.includes(user.id)).length,"Supported","👍","pink"]];
+    const recent=(user.role==="Admin"?grievances:myG).slice(0,5);
+    return <div>
+      <div style={{marginBottom:8}}>
+        <h2 style={{fontFamily:"'Syne',sans-serif",fontSize:26,fontWeight:800,color:"#2C1810",letterSpacing:-.5}}>
+          {user.role==="Admin"?"Admin Dashboard ⚡":"Hey "+user.name.split(" ")[0]+" 👋"}
+        </h2>
+        <p style={{color:"var(--text2)",fontSize:14,marginTop:3}}>
+          {user.role==="Admin"?"Manage grievances across all departments.":"Here's what's happening with your complaints."}
+        </p>
+      </div>
+      <div className="stats-grid">
+        {stats.map(([v,l,ic,c])=><div key={l} className={"stat-card "+c}><span className="stat-icon-big">{ic}</span><div className="stat-num">{v}</div><div className="stat-label">{l}</div></div>)}
+      </div>
+      <div style={{display:"grid",gap:12}}>
+        <div className="card">
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:13,gap:8,flexWrap:"wrap"}}>
+            <div style={{fontFamily:"'Syne',sans-serif",fontSize:16,fontWeight:800,color:"#2C1810"}}>Recent Grievances</div>
+            <button className="btn btn-ghost btn-sm" onClick={()=>switchNav(user.role==="Admin"?"manage":"complaints")} style={{color:"#A0212E",fontSize:12}}>View all →</button>
+          </div>
+          {recent.length===0
+            ?<div className="empty-state" style={{padding:26}}><div className="empty-icon">📭</div><div className="empty-title">Nothing filed yet</div><button className="btn btn-primary btn-sm" style={{marginTop:11}} onClick={()=>switchNav("submit")}>File First Complaint</button></div>
+            :<div style={{display:"grid",gap:7}}>
+              {recent.map(g=>(
+                <div key={g.id} className="recent-item" onClick={()=>setSelected(g)}>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div className="recent-title">{g.title}</div>
+                    <div className="tag-row" style={{margin:0}}><Badge type={CAT_CFG[g.category]} label={g.category}/><Badge type={PRI_CFG[g.priority]} label={g.priority}/></div>
+                  </div>
+                  <div style={{textAlign:"right",flexShrink:0}}>
+                    <SPill status={g.status}/>
+                    <div style={{fontSize:11,color:"var(--text2)",marginTop:5}}>{fmtDate(g.createdAt)}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          }
+        </div>
+        {user.role!=="Admin"&&<div className="card">
+          <div style={{fontFamily:"'Syne',sans-serif",fontSize:16,fontWeight:800,color:"#2C1810",marginBottom:13}}>🔥 Trending Campus Issues</div>
+          {[...pubG].sort((a,b)=>b.supports.length-a.supports.length).slice(0,3).map(g=>(
+            <div key={g.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 0",borderBottom:"1px solid rgba(44,24,16,.06)",cursor:"pointer",gap:10}} onClick={()=>setSelected(g)}>
+              <div style={{minWidth:0}}><div style={{fontSize:14,fontWeight:600,color:"#2C1810"}}>{g.title}</div><div style={{fontSize:11.5,color:"var(--text2)",marginTop:2}}>{g.location}</div></div>
+              <div style={{display:"flex",alignItems:"center",gap:4,fontSize:13,fontWeight:800,color:"#A0212E",flexShrink:0}}>👍 {g.supports.length}</div>
+            </div>
+          ))}
+          {pubG.length===0&&<div className="empty-state" style={{padding:18}}><div className="empty-icon">📭</div><div className="empty-title">No public issues yet</div></div>}
+        </div>}
+      </div>
+    </div>;
+  };
+
+  return <div className="app-shell">
+    <div className="sidebar">
+      <div className="sidebar-logo">
+        <div className="brand-pill"><span className="brand-pill-dot"></span>CVR Portal</div>
+        <div style={{display:"flex",alignItems:"center",gap:9}}>
+          <CVRLogo size={28}/>
+          <div><div className="brand-name">NEXORA</div><div className="brand-sub">Grievance System</div></div>
+        </div>
+      </div>
+      <div className="sidebar-nav">
+        <div className="nav-section-label">Menu</div>
+        {navItems.map(n=>(
+          <div key={n.id} className={"nav-item"+(nav===n.id?" active":"")} onClick={()=>switchNav(n.id)}>
+            <div className="nav-icon">{n.icon}</div>{n.label}
+            {n.badge?<span className="nav-badge">{n.badge}</span>:null}
+          </div>
+        ))}
+      </div>
+      <div className="sidebar-footer">
+        <div className="user-card" onClick={()=>switchNav("profile")}>
+          <Av user={user}/>
+          <div><div className="user-name-s">{user.name.split(" ")[0]}</div><div className="user-role-s">{user.role}</div></div>
+        </div>
+      </div>
+    </div>
+    <div className="main">
+      <div className="topbar">
+        <div className="topbar-title">{pTitle}</div>
+        <div className="topbar-right">
+          <button className={"icon-btn"+(unread>0?" has-notif":"")} onClick={()=>switchNav("notifications")}>🔔</button>
+          {user.role!=="Admin"&&<button className="btn btn-primary btn-sm" style={{fontFamily:"'Syne',sans-serif",fontWeight:800}} onClick={()=>switchNav("submit")}>+ New</button>}
+          <button className="btn btn-ghost btn-sm" onClick={logout} style={{color:"#A0212E"}}>Logout</button>
+        </div>
+      </div>
+      <div className="content">{renderContent()}</div>
+    </div>
+    {selected&&<GDetail g={grievances.find(x=>x.id===selected.id)||selected} user={user} grievances={grievances} setGrievances={setGrievances} onClose={()=>setSelected(null)}/>}
+    {adminTgt&&<AdminManage g={grievances.find(x=>x.id===adminTgt.id)||adminTgt} grievances={grievances} setGrievances={setGrievances} onClose={()=>setAdminTgt(null)}/>}
+  </div>;
+};
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
