@@ -85,8 +85,8 @@ NEXORA/
 ### **1. Clone the Repository**
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
-cd NEXORA
+git clone <https://github.com/AKE05K6/Nexora-Campus-Grievance-System.git>
+cd Nexora-Campus-Grievance-System
 ```
 
 ### **2. Set Up the Database**
