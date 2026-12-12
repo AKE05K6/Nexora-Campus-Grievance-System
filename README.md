@@ -156,7 +156,7 @@ By introducing structured complaint tracking, role-based access, public issue vi
 
 - E. Abhijith Kailash
 - G. Rutheesh Reddy
-- N. Srinith Reddy
+- N. Srinith Reddy.
 
 **Project:** NEXORA – College Grievance Management System
 
